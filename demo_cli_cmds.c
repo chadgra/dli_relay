@@ -450,6 +450,9 @@ static void cmd_float_print(nrf_cli_t const * p_cli, size_t argc, char **argv)
 NRF_CLI_CMD_REGISTER(dli_switch, NULL, "Switch the status of the DLI relay outlets", dli_relay_outlets_switch);
 NRF_CLI_CMD_REGISTER(dli_status, NULL, "Get the status of the DLI relay outlets", dli_relay_outlets_status);
 
+NRF_CLI_CMD_REGISTER(relay_enable, NULL, "Enable a relay (1 or 2)", dli_relay_enable);
+NRF_CLI_CMD_REGISTER(relay_disable, NULL, "Disable a relay (1 or 2)", dli_relay_disable);
+
 NRF_CLI_CMD_REGISTER(nordic, NULL, "Print Nordic Semiconductor logo.", cmd_nordic);
 
 #if NRF_FPRINTF_DOUBLE_ENABLED

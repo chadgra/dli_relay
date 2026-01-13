@@ -1,32 +1,40 @@
 #include "nrf_delay.h"
 #include "dli_relay.h"
+#include <stdlib.h>
 
 static void dli_relay_outlet_enable(uint32_t idx)
 {
-    // This actually just enables the LEDs to indicate that they are on.
-    // This does not actually enable the outlet. But they should match
-    bsp_board_led_on(idx);
+    nrf_gpio_pin_write(idx, 1);
+}
+
+static void dli_relay_outlet_disable(uint32_t idx)
+{
+    nrf_gpio_pin_write(idx, 0);
 }
 
 static void dli_relay_outlet_invert(uint32_t idx)
 {
-    // Change the color of the LED
-    bsp_board_led_invert(idx);
+    nrf_gpio_pin_toggle(idx);
 }
 
 static int dli_relay_state_get(uint32_t idx)
 {
-    return (int)bsp_board_led_state_get(idx);
+    return (int)nrf_gpio_pin_read(idx);
 }
 
 void dli_relay_init(void)
 {
-    // Configure board for leds and buttons
-    bsp_board_init(BSP_INIT_LEDS | BSP_INIT_BUTTONS);
+    // Configure the pins as outputs
+    nrf_gpio_cfg_output(KEYESTUDIO_RELAY_1);
+    nrf_gpio_cfg_output(KEYESTUDIO_RELAY_2);
+    nrf_gpio_cfg_output(KEYESTUDIO_RELAY_3);
+    nrf_gpio_cfg_output(KEYESTUDIO_RELAY_4);
 
-    // Enable the outlets (leds) of those that should be initially on.
-    dli_relay_outlet_enable(DLI_RELAY_OUTLET_NORMALLY_ON);
-    dli_relay_outlet_enable(DLI_RELAY_OUTLET_ALWAYS_ON);
+    // Disable the outputs
+    dli_relay_outlet_disable(KEYESTUDIO_RELAY_1);
+    dli_relay_outlet_disable(KEYESTUDIO_RELAY_2);
+    dli_relay_outlet_disable(KEYESTUDIO_RELAY_3);
+    dli_relay_outlet_disable(KEYESTUDIO_RELAY_4);
 }
 
 void dli_relay_button_check(void)
@@ -44,6 +52,67 @@ void dli_relay_button_check(void)
 
         // Delay for half a second for debounce purposes
         nrf_delay_ms(500);
+    }
+}
+
+static int dli_relay_get(nrf_cli_t const * p_cli, size_t argc, char **argv)
+{
+    if (argc < 2)
+    {
+        if (p_cli != NULL)
+        {
+            nrf_cli_error(p_cli, "Please indicate which relay - 1, 2, 3, or 4");
+            return -1;
+        }
+    }
+
+    int relay = 0;
+    switch (argv[1][0])
+    {
+        case '1':
+            relay = KEYESTUDIO_RELAY_1;
+            break;
+
+        case '2':
+            relay = KEYESTUDIO_RELAY_2;
+            break;
+
+        case '3':
+            relay = KEYESTUDIO_RELAY_3;
+            break;
+
+        case '4':
+            relay = KEYESTUDIO_RELAY_4;
+            break;
+
+        default:
+            if (p_cli != NULL)
+            {
+                nrf_cli_error(p_cli, "Please indicate which relay - 1, 2, 3, or 4");
+                return -1;
+            }
+    }
+
+    return relay;
+}
+
+void dli_relay_enable(nrf_cli_t const * p_cli, size_t argc, char **argv)
+{
+    int relay = dli_relay_get(p_cli, argc, argv);
+    if (relay >= 0)
+    {
+        dli_relay_outlet_enable(relay);
+        nrf_cli_error(p_cli, "Relay %c enabled", argv[1][0]);
+    }
+}
+
+void dli_relay_disable(nrf_cli_t const * p_cli, size_t argc, char **argv)
+{
+    int relay = dli_relay_get(p_cli, argc, argv);
+    if (relay >= 0)
+    {
+        dli_relay_outlet_disable(relay);
+        nrf_cli_error(p_cli, "Relay %c disabled", argv[1][0]);
     }
 }
 

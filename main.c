@@ -380,7 +380,6 @@ int main(void)
         }
 #endif
         cli_process();
-        dli_relay_button_check();
     }
 }
 
